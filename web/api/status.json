@@ -1,0 +1,56 @@
+{
+ "fr": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "139 seen, 21 new, 53 updated",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "congress": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "30 new laws, 0 floor moves",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "debt": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "2026-12-29 40899B",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "interest": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "FY2026",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "states": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": 56,
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "voteview": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "453 House, 106 Senate",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "factcheck": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "skipped (no GOOGLE_FACTCHECK_KEY)",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "viral": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "2 viral stories found, 0 cards written (no ANTHROPIC_API_KEY: cards skipped)",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ },
+ "local": {
+  "ok": true,
+  "at": "2026-12-31T05:14:58.942Z",
+  "n": "12 new local items",
+  "lastOk": "2026-12-31T05:14:58.942Z"
+ }
+}
