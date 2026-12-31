@@ -124,6 +124,9 @@ jobs:
       - name: Archive (manual signing on the app target only)
         run: |
           set -o pipefail
+          # Info.plist reads $(CURRENT_PROJECT_VERSION); set it in the project so the build number lands in the app.
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" NotTheNews.xcodeproj/project.pbxproj
+          grep -n "CURRENT_PROJECT_VERSION" NotTheNews.xcodeproj/project.pbxproj
           xcodebuild archive -project NotTheNews.xcodeproj -scheme NotTheNews -configuration Release \
             -destination "generic/platform=iOS" -archivePath build/NotTheNews.xcarchive \
             CURRENT_PROJECT_VERSION=$BUILD_NUMBER 2>&1 | tee build/archive.log | grep -E 'error:|\*\* ARCHIVE' || true
@@ -134,9 +137,6 @@ jobs:
           set -euo pipefail
           APP=build/NotTheNews.xcarchive/Products/Applications/NotTheNews.app
           PL="$APP/Info.plist"; fail=0
-          ls -la build/NotTheNews.xcarchive/Products/Applications/ || true
-          echo "CFBundleVersion in app: [$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL" 2>&1)] expected: [$BUILD_NUMBER]"
-          /usr/libexec/PlistBuddy -c 'Print :ApplicationProperties' build/NotTheNews.xcarchive/Info.plist || true
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PL")" = "$BUNDLE_ID" ] || { echo "::error::bundle ID"; fail=1; }
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL")" = "$BUILD_NUMBER" ] || { echo "::error::build number"; fail=1; }
           [ -f "$APP/MSP_Intro.mp4" ] || { echo "::error::MSP_Intro.mp4 missing from the app"; fail=1; }
