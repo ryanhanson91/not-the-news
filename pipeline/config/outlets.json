@@ -1,0 +1,21 @@
+{
+  "_note": "Outlets watched for Viral check. lean is your editorial table: L, C or R, plus G (official) and O (other or local). Edit freely; feeds that fail are skipped and logged.",
+  "outlets": [
+    { "n": "The New York Times", "lean": "L", "rss": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml" },
+    { "n": "The Washington Post", "lean": "L", "rss": "https://feeds.washingtonpost.com/rss/politics" },
+    { "n": "NPR", "lean": "L", "rss": "https://feeds.npr.org/1014/rss.xml" },
+    { "n": "The Guardian US", "lean": "L", "rss": "https://www.theguardian.com/us-news/us-politics/rss" },
+    { "n": "CNN", "lean": "L", "rss": "http://rss.cnn.com/rss/cnn_allpolitics.rss" },
+    { "n": "The Hill", "lean": "C", "rss": "https://thehill.com/homenews/feed/" },
+    { "n": "Axios", "lean": "C", "rss": "https://api.axios.com/feed/" },
+    { "n": "BBC News", "lean": "C", "rss": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml" },
+    { "n": "Politico", "lean": "C", "rss": "https://rss.politico.com/politics-news.xml" },
+    { "n": "CBS News", "lean": "C", "rss": "https://www.cbsnews.com/latest/rss/politics" },
+    { "n": "Fox News", "lean": "R", "rss": "https://moxie.foxnews.com/google-publisher/politics.xml" },
+    { "n": "Washington Examiner", "lean": "R", "rss": "https://www.washingtonexaminer.com/feed/" },
+    { "n": "New York Post", "lean": "R", "rss": "https://nypost.com/politics/feed/" },
+    { "n": "The Washington Times", "lean": "R", "rss": "https://www.washingtontimes.com/rss/headlines/news/politics/" },
+    { "n": "National Review", "lean": "R", "rss": "https://www.nationalreview.com/feed/" },
+    { "n": "The Federalist", "lean": "R", "rss": "https://thefederalist.com/feed/" }
+  ]
+}

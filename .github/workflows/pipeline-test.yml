@@ -1,0 +1,19 @@
+name: Pipeline tests
+
+on:
+  pull_request:
+    paths: ["pipeline/**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+        working-directory: pipeline
+      - name: Current feed passes validation
+        working-directory: pipeline
+        run: node -e "import('./lib/feed.mjs').then(async f=>{const d=await f.readJSON('../web/api/feed.json');const p=f.validate(d);if(p.length){console.error(p);process.exit(1)}console.log('feed ok')})"

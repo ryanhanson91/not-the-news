@@ -1,0 +1,30 @@
+{
+  "identifier" : "5E1A0F7C",
+  "nonRenewingSubscriptions" : [],
+  "products" : [],
+  "settings" : { "_failTransactionsEnabled" : false, "_storeKitErrors" : [] },
+  "subscriptionGroups" : [
+    {
+      "id" : "21571101",
+      "localizations" : [],
+      "name" : "Not The News Plus",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "4.99", "familyShareable" : false,
+          "groupNumber" : 1, "internalID" : "6740000001", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Full brief, tax projector, Bill X-ray, local agendas, impact report", "displayName" : "Plus monthly", "locale" : "en_US" } ],
+          "productID" : "com.minimalstylepublishing.notthenews.plus.monthly", "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Plus monthly", "subscriptionGroupID" : "21571101", "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [], "codeOffers" : [], "displayPrice" : "47.99", "familyShareable" : false,
+          "groupNumber" : 1, "internalID" : "6740000002", "introductoryOffer" : null,
+          "localizations" : [ { "description" : "Everything in Plus, two months free", "displayName" : "Plus yearly", "locale" : "en_US" } ],
+          "productID" : "com.minimalstylepublishing.notthenews.plus.yearly", "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Plus yearly", "subscriptionGroupID" : "21571101", "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : { "major" : 4, "minor" : 0 }
+}

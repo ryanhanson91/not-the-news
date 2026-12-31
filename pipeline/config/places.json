@@ -1,0 +1,14 @@
+{
+  "_note": "Places covered at launch. Each local source is one connector type plus its address. Check each address once before relying on it: the CivicClerk tenant name below is a best guess and must be confirmed on the county's agenda portal.",
+  "local": [
+    { "lvl": "city", "prefix": "al", "body": "City of Albert Lea", "type": "wordpress", "url": "https://www.cityofalbertlea.org" },
+    { "lvl": "county", "prefix": "fc", "body": "Freeborn County Board", "meet": "County board", "type": "civicclerk", "api": "https://freeborncomn.api.civicclerk.com", "portal": "https://freeborncomn.portal.civicclerk.com" }
+  ],
+  "schedules": [
+    { "b": "City council", "weekday": 1, "nth": [2, 4] },
+    { "b": "County board", "weekday": 2, "nth": [1, 3] }
+  ],
+  "states": [
+    { "st": "MN", "name": "Minnesota", "jurisdiction": "Minnesota" }
+  ]
+}

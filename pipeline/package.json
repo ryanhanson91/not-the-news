@@ -1,0 +1,13 @@
+{
+  "name": "not-the-news-pipeline",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled scripts that refresh Not The News from public government APIs. No dependencies.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "refresh": "node run.mjs",
+    "refresh:all": "node run.mjs --all",
+    "check": "node run.mjs --all --dry",
+    "test": "node --test test/pipeline.test.mjs"
+  }
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not The News — what your government did today, with the receipt</title>
+<meta name="description" content="Not The News follows five levels of government, from your city hall to the UN, and tells you what changed in plain, neutral words, with a link to the official record on every line. Free on iPhone and the web.">
+<meta property="og:title" content="Not The News">
+<meta property="og:description" content="What your government did today, in plain words, with the receipt.">
+<meta name="apple-itunes-app" content="app-id=APP_STORE_ID">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf8f3,#141311);--bg2:light-dark(#f2efe7,#1d1c19);--card:light-dark(#fffefb,#1a1917);--ink:light-dark(#171614,#ebe7dd);--mute:light-dark(#45433d,#bab6ab);--dim:light-dark(#6b6860,#928e84);--line:light-dark(#e0dccf,#33312c);--band:#f2d35e;--acc:light-dark(#2342d6,#a3b4ff);--onacc:light-dark(#fff,#111);--dem:#338ced;--rep:#eb6263;--ok:light-dark(#0a7350,#7fd8b4);--serif:'Newsreader',Georgia,serif;--grot:'Schibsted Grotesk',system-ui,sans-serif;--sans:'Instrument Sans',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;margin:0;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:24px;font:700 16px var(--grot);text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
+.btn.hot{background:var(--ink);color:var(--bg)}
+.small{font-size:14px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;border-bottom:3px double var(--ink)}
+.logo{font:900 22px/1 var(--grot);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.logo span{background:var(--band);color:#171614;padding:0 6px;border-radius:4px}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font:600 15px var(--grot)}
+.top nav a{color:var(--ink);text-decoration:none}
+.date{font:600 13px var(--grot);text-transform:none;color:var(--dim);padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+<header class="wrap">
+  <div class="top"><a class="logo" href="/">Not The <span>News</span></a><nav><a href="/app/">Read it now</a><a href="#how">How it works</a><a href="#plus">Plus</a><a href="#get">Get the app</a></nav></div>
+  <div class="date"><span id="today"></span><span id="asof">Refreshed every two hours from official sources</span></div>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;padding:44px 0 36px;align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:28px}}
+.hero h1{font-size:clamp(40px,6.4vw,64px)}
+.hero h1 em{font-style:italic;background:linear-gradient(transparent 62%,var(--band) 62%)}
+.lede{font:500 20px/1.5 var(--serif);color:var(--mute);margin:18px 0 26px;max-width:36ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 10px 40px -20px rgba(0,0,0,.25)}
+.paper .mast{display:flex;justify-content:space-between;font:800 13px var(--grot);border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:6px}
+.paper button{all:unset;display:block;cursor:pointer;padding:12px 0;border-bottom:1px solid var(--line)}
+.paper button:last-child{border-bottom:0}
+.paper em{display:block;font:700 12px var(--grot);color:var(--acc);font-style:normal;margin-bottom:3px}
+.paper b{display:block;font:600 19px/1.25 var(--serif)}
+.paper span{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.ticker{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:14px;font:700 14px var(--grot)}
+.ticker b{font:600 26px var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+</style>
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>What your government did today, <em>in plain words</em>, with the receipt</h1>
+    <p class="lede">From your city council to the UN: who acted, when, and what it does. No loaded words, no verdicts, and a link to the official record on every line.</p>
+    <div class="cta"><a class="btn hot" href="#get" id="appbtn">Get it on iPhone</a><a class="btn" href="/app/">Read it on the web</a></div>
+    <div class="ticker"><span>National debt, right now</span><b id="debt">—</b></div>
+    <p class="small" id="debtnote">Estimated between Treasury’s daily reports.</p>
+  </div>
+  <div class="paper" aria-live="polite">
+    <div class="mast"><span>Happening now</span><span id="pdate"></span></div>
+    <div id="now"><p class="small">Loading today’s front page…</p></div>
+  </div>
+</section>
+
+<style>
+.band{background:var(--band);color:#171614}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:26px 0}
+@media(max-width:760px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0}}
+.levels div{padding:0 16px;border-left:2px solid rgba(23,22,20,.25)}
+.levels div:first-child{border-left:0}
+.levels b{display:block;font:900 15px var(--grot)}
+.levels span{display:block;font-size:14px}
+.levels i{display:block;font:600 34px var(--serif);font-style:normal;margin-top:6px}
+</style>
+<section class="band" aria-label="Five levels of government">
+  <div class="wrap levels">
+    <div><b>City</b><span>Your city council</span><i data-n="city">–</i></div>
+    <div><b>County</b><span>Your county board</span><i data-n="county">–</i></div>
+    <div><b>State</b><span>Legislature and agencies</span><i data-n="state">–</i></div>
+    <div><b>Federal</b><span>Congress, White House, agencies</span><i data-n="fed">–</i></div>
+    <div><b>World</b><span>Elections, the UN, the EU</span><i data-n="world">–</i></div>
+  </div>
+</section>
+
+<style>
+.sec{padding:56px 0 10px}
+.sec h2{font-size:clamp(32px,4.4vw,44px);margin-bottom:10px}
+.sec>p{color:var(--mute);max-width:62ch;margin:0 0 24px}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.four{grid-template-columns:minmax(0,1fr)}}
+.four article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.four h3{font-size:25px;margin:6px 0 8px}
+.four p{margin:0;color:var(--mute)}
+.four .k{font:800 12px var(--grot);color:var(--acc)}
+.meter{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--dem),#d9d4c6 50%,var(--rep));margin:16px 0 6px}
+.meter i{position:absolute;top:-5px;width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--ink);transform:translateX(-50%)}
+.scale{display:flex;justify-content:space-between;font:700 12px var(--grot);color:var(--dim)}
+.rating{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rating span{font:700 13px var(--grot);padding:5px 10px;border-radius:12px;background:var(--bg2)}
+.rating .t{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+</style>
+<section class="wrap sec" id="how">
+  <h2>Four ways to read the day</h2>
+  <p>Open it once in the morning. It tells you what changed since you last looked, at every level, and what you can still do about it.</p>
+  <div class="four">
+    <article><span class="k">Happening now</span><h3>The biggest moves of the week</h3><p>Rules about to take effect, comment deadlines closing, laws that passed with barely a word, each with what it does and who set it in motion.</p></article>
+    <article><span class="k">Coming down the pipeline</span><h3>“How likely, really?”</h3><p>What is likely to happen next, with a plain five-step meter from long shot to near certain, and the facts pointing each way.</p></article>
+    <article><span class="k">Viral check</span><h3>Is it true, and does it deserve the attention?</h3><p>We list who reported each story and where they sit, then rate the story itself, never the outlets.</p><div class="rating"><span class="t">Holds up</span><span>Some of it deserves the attention</span></div></article>
+    <article><span class="k">Congress, measured</span><h3>Where every member sits, from their votes</h3><p>A left-to-right meter for all 535 members built from roll calls, an accountability score anyone can check, promises tracked against the record, and reported wealth in office.</p><div class="meter" role="img" aria-label="Example meter: a member slightly right of center"><i style="left:58%"></i></div><div class="scale"><span>Left</span><span>Center</span><span>Right</span></div></article>
+  </div>
+</section>
+
+<style>
+.level{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.level{grid-template-columns:minmax(0,1fr)}}
+.level h3{font-size:22px;margin-bottom:6px}
+.level p{margin:0;color:var(--mute);font-size:16px}
+</style>
+<section class="wrap sec">
+  <h2>How we keep it level</h2>
+  <div class="level">
+    <div><h3>We describe, we don’t judge</h3><p>Every item says what happened, who did it and when. If arguments matter, you get the main case from each side, one line each, attributed.</p></div>
+    <div><h3>We rate stories, not outlets</h3><p>Viral check shows who is covering a story on the left, center and right, then rates the story on two questions anyone can check.</p></div>
+    <div><h3>The receipt is always one tap away</h3><p>Every line links to the Federal Register, Congress.gov, Treasury, a county agenda or the fact-check that settles it. Nothing is ever deleted: every day is archived.</p></div>
+  </div>
+</section>
+
+<style>
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:860px){.tiers{grid-template-columns:minmax(0,1fr)}}
+.tier{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--card)}
+.tier.pick{border:3px solid var(--ink)}
+.tier b{font:800 15px var(--grot)}
+.tier .pr{display:block;font:600 44px var(--serif);margin:8px 0}
+.tier .pr small{font-size:17px;color:var(--dim)}
+.tier ul{margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:16px}
+</style>
+<section class="wrap sec" id="plus">
+  <h2>Free to read. Plus to go deeper.</h2>
+  <p>Every item at every level is free, with its source. Plus pays for the research, with no party money and no investors with an agenda.</p>
+  <div class="tiers">
+    <div class="tier"><b>Free</b><span class="pr">$0</span><ul><li>Every level, every item, every source</li><li>Viral check and Debunked</li><li>Congress meter and member profiles</li><li>Daily brief notification</li></ul></div>
+    <div class="tier pick"><b>Plus monthly</b><span class="pr">$5<small>/month</small></span><ul><li>The full morning brief</li><li>Property tax projector</li><li>Bill X-ray: what changes, who gains, who pays</li><li>Before the meeting: local agendas explained</li><li>Your impact report</li></ul></div>
+    <div class="tier"><b>Plus yearly</b><span class="pr">$48<small>/year</small></span><ul><li>Everything in Plus</li><li>Two months free</li></ul></div>
+  </div>
+</section>
+
+<style>
+.get{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin:60px auto 0;padding:34px;border-radius:20px;background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.get{grid-template-columns:minmax(0,1fr)}}
+.get h2{font-size:clamp(30px,4vw,42px)}
+.get p{margin:8px 0 0;opacity:.85}
+.get .btn{border-color:var(--bg);color:var(--bg)}
+.get .btn.hot{background:var(--band);color:#171614;border-color:var(--band)}
+footer{padding:40px 0 60px;color:var(--dim);font-size:15px}
+footer nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+</style>
+<section class="wrap" id="get">
+  <div class="get">
+    <div><h2>Your government, every morning, on your phone</h2><p>Free on iPhone. Set your town once and get a short daily brief of what changed.</p></div>
+    <div class="cta"><a class="btn hot" id="appstore" href="#get">Download on the App Store</a><a class="btn" href="/app/">Read on the web</a></div>
+  </div>
+</section>
+</main>
+<footer class="wrap">
+  <nav><a href="/app/">Web reader</a><a href="/support.html">Support</a><a href="/privacy.html">Privacy</a><a href="/api/feed.json">Open data (JSON)</a><a href="/api/status.json">Source status</a></nav>
+  <p>Not The News is published by Minimal Style Publishing. Data from the Federal Register, Congress.gov, Treasury Fiscal Data, USAspending, Voteview, fact-checkers that publish ClaimReview, and local government websites.</p>
+</footer>
+
+<script>
+{
+// Set once the app is live on the App Store.
+const APP_STORE_URL = '';
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LVN = { fed: 'Federal', world: 'World', state: 'State', county: 'County', city: 'City' };
+const t = new Date();
+$('today').textContent = t.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+$('pdate').textContent = t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+if (/^https:\/\//.test(APP_STORE_URL)) { $('appstore').href = APP_STORE_URL; $('appbtn').href = APP_STORE_URL; }
+else { $('appstore').textContent = 'Coming soon to the App Store'; $('appbtn').textContent = 'Coming soon to iPhone'; }
+const first = s => { const m = String(s || '').match(/^[^.!?]+[.!?]/); return m ? m[0] : String(s || ''); };
+fetch('/api/feed.json', { cache: 'no-cache' }).then(r => r.json()).then(D => {
+  const up = new Date(D.asof);
+  if (!isNaN(up)) $('asof').textContent = 'Last refreshed ' + up.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const items = D.items || [];
+  document.querySelectorAll('[data-n]').forEach(e => { const n = items.filter(it => (it.lvl || 'fed') === e.dataset.n).length; e.textContent = n; });
+  const now = (D.now || []).map(n => items.find(x => x.id === n.ref)).filter(Boolean).slice(0, 5);
+  $('now').innerHTML = now.map(it => `<button onclick="location.href='/app/#today'"><em>${esc(LVN[it.lvl || 'fed'])}</em><b>${esc(it.h)}</b><span>${esc(first(it.s || it.t))}</span></button>`).join('') || '<p class="small">Open the reader for today’s front page.</p>';
+  const d = D.debt;
+  if (d && d.tot && d.yrAgo) {
+    const [y, m, dd] = d.date.split('-').map(Number), start = new Date(y, m - 1, dd + 1), rate = (d.tot - d.yrAgo) / 365 / 86400;
+    const tick = () => { $('debt').textContent = '$' + Math.round(d.tot + rate * Math.max(0, (Date.now() - start) / 1000)).toLocaleString('en-US'); };
+    tick(); setInterval(tick, 250);
+    $('debtnote').textContent = `Grows about $${Math.round(rate).toLocaleString('en-US')} a second at last year’s pace. Treasury’s last figure: ${d.date}.`;
+  }
+}).catch(() => { $('now').innerHTML = '<p class="small">Couldn’t load today’s items. <a href="/app/">Open the reader</a>.</p>'; });
+}
+</script>
+</body>
+</html>
