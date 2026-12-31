@@ -24,8 +24,6 @@ targets:
       - path: NotTheNews
         excludes:
           - Info.plist
-    info:
-      path: NotTheNews/Info.plist
     dependencies:
       - package: RevenueCat
         product: RevenueCat
