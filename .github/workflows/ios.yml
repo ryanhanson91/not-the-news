@@ -1,7 +1,17 @@
+# Not The News (native) — check, test, archive, export and (only when asked) upload to TestFlight.
+# Adapted from Claude's ios.yml: RevenueCat needs manual signing on the app target only,
+# and the upload waits until the App Store Connect app record exists.
+#
+# Secrets: DIST_P12_BASE64, DIST_P12_PASSWORD, PROFILE_BASE64, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8
 name: iOS build to TestFlight
 
 on:
   workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload to TestFlight (only after the App Store Connect app record exists)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["ios/**", ".github/workflows/ios.yml"]
@@ -10,19 +20,24 @@ concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  BUNDLE_ID: com.minimalstylepublishing.notthenews
+  TEAM_ID: VRB34XYF44
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     defaults:
       run:
         working-directory: ios
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
       - name: Select Xcode
         run: |
-          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
           [ -z "$X" ] && X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$X"
           xcodebuild -version
@@ -36,6 +51,10 @@ jobs:
             echo "::error::No HTML or JavaScript files may ship in the app."; exit 1
           fi
 
+      - name: MSP opening credit present and unchanged
+        run: |
+          shasum -a 256 -c ci/msp-intro.sha256
+
       - name: Bundle the latest feed
         run: |
           cp ../web/api/feed.json NotTheNews/Resources/feed.json
@@ -48,59 +67,128 @@ jobs:
 
       - name: Unit tests
         run: |
+          set -o pipefail
+          mkdir -p build
           SIM=$(xcrun simctl list devices available | grep -Eo "iPhone 1[5-9][^()]*\(([0-9A-F-]{36})\)" | head -1 | grep -Eo "[0-9A-F-]{36}")
           xcodebuild test -project NotTheNews.xcodeproj -scheme NotTheNews \
-            -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO | xcbeautify || exit ${PIPESTATUS[0]}
+            -destination "id=$SIM" CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log | grep -E 'error:|Test Case .* (passed|failed)|Executed|\*\* TEST' || true
+          grep -q '\*\* TEST SUCCEEDED \*\*' build/test.log
+
+      - name: API key and build number
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          pip3 install -q --break-system-packages pyjwt cryptography requests
+          mkdir -p ~/private_keys
+          K="$HOME/private_keys/AuthKey_$ASC_KEY_ID.p8"
+          if printf '%s' "$ASC_KEY_P8" | grep -q 'BEGIN PRIVATE KEY'; then printf '%s\n' "$ASC_KEY_P8" > "$K"; else printf '%s' "$ASC_KEY_P8" | base64 --decode > "$K"; fi
+          N=$(python3 ci/next_build.py "${{ github.run_number }}")
+          echo "BUILD_NUMBER=$N" >> "$GITHUB_ENV"
+          echo "Build number: $N"
 
       - name: Install signing certificate and profile
         env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           DIST_P12_BASE64: ${{ secrets.DIST_P12_BASE64 }}
           DIST_P12_PASSWORD: ${{ secrets.DIST_P12_PASSWORD }}
           PROFILE_BASE64: ${{ secrets.PROFILE_BASE64 }}
         run: |
+          set -euo pipefail
           KC=$RUNNER_TEMP/build.keychain-db; KP=$(uuidgen)
           echo "$DIST_P12_BASE64" | base64 --decode > $RUNNER_TEMP/dist.p12
           security create-keychain -p "$KP" "$KC"
           security set-keychain-settings -lut 21600 "$KC"
           security unlock-keychain -p "$KP" "$KC"
           security import $RUNNER_TEMP/dist.p12 -P "$DIST_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
-          security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KC"
-          security list-keychain -d user -s "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          rm $RUNNER_TEMP/dist.p12
           echo "$PROFILE_BASE64" | base64 --decode > $RUNNER_TEMP/app.mobileprovision
+          python3 ci/refresh_profile.py $RUNNER_TEMP/app.mobileprovision
           security cms -D -i $RUNNER_TEMP/app.mobileprovision > $RUNNER_TEMP/profile.plist
           UUID=$(/usr/libexec/PlistBuddy -c "Print :UUID" $RUNNER_TEMP/profile.plist)
           NAME=$(/usr/libexec/PlistBuddy -c "Print :Name" $RUNNER_TEMP/profile.plist)
-          TEAM=$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" $RUNNER_TEMP/profile.plist)
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          cp $RUNNER_TEMP/app.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/$UUID.mobileprovision
+          APPID=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" $RUNNER_TEMP/profile.plist)
+          if [ "$APPID" != "$TEAM_ID.$BUNDLE_ID" ]; then echo "::error::Profile is for $APPID, expected $TEAM_ID.$BUNDLE_ID"; exit 1; fi
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"; cp $RUNNER_TEMP/app.mobileprovision "$d/$UUID.mobileprovision"
+          done
           echo "PROFILE_NAME=$NAME" >> $GITHUB_ENV
-          echo "TEAM_ID=$TEAM" >> $GITHUB_ENV
+          echo "KEYCHAIN=$KC" >> $GITHUB_ENV
+          PROFILE_NAME="$NAME" KEYCHAIN="$KC" python3 ci/manual_signing.py
 
-      - name: Archive
+      - name: Archive (manual signing on the app target only)
         run: |
+          set -o pipefail
           xcodebuild archive -project NotTheNews.xcodeproj -scheme NotTheNews -configuration Release \
-            -destination "generic/platform=iOS" -archivePath $RUNNER_TEMP/NotTheNews.xcarchive \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
-            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" CURRENT_PROJECT_VERSION=${{ github.run_number }} | xcbeautify || exit ${PIPESTATUS[0]}
+            -destination "generic/platform=iOS" -archivePath build/NotTheNews.xcarchive \
+            CURRENT_PROJECT_VERSION=$BUILD_NUMBER 2>&1 | tee build/archive.log | grep -E 'error:|\*\* ARCHIVE' || true
+          grep -q '\*\* ARCHIVE SUCCEEDED \*\*' build/archive.log
+
+      - name: Check the built app
+        run: |
+          set -euo pipefail
+          APP=build/NotTheNews.xcarchive/Products/Applications/NotTheNews.app
+          PL="$APP/Info.plist"; fail=0
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PL")" = "$BUNDLE_ID" ] || { echo "::error::bundle ID"; fail=1; }
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL")" = "$BUILD_NUMBER" ] || { echo "::error::build number"; fail=1; }
+          [ -f "$APP/MSP_Intro.mp4" ] || { echo "::error::MSP_Intro.mp4 missing from the app"; fail=1; }
+          [ -f "$APP/MSP_Intro_Landscape.mp4" ] || { echo "::error::MSP_Intro_Landscape.mp4 missing from the app"; fail=1; }
+          [ -f "$APP/PrivacyInfo.xcprivacy" ] || { echo "::error::privacy manifest missing"; fail=1; }
+          [ -f "$APP/feed.json" ] || { echo "::error::bundled feed missing"; fail=1; }
+          codesign -dv "$APP" 2>&1 | grep -E 'Authority|Identifier' || true
+          exit $fail
 
       - name: Export IPA
         run: |
-          sed -e "s/TEAM_ID_PLACEHOLDER/$TEAM_ID/" -e "s/NotTheNews AppStore/$PROFILE_NAME/" ci/ExportOptions.plist > $RUNNER_TEMP/ExportOptions.plist
-          xcodebuild -exportArchive -archivePath $RUNNER_TEMP/NotTheNews.xcarchive \
-            -exportOptionsPlist $RUNNER_TEMP/ExportOptions.plist -exportPath $RUNNER_TEMP/export
-          ls -la $RUNNER_TEMP/export
+          set -o pipefail
+          sed -e "s/__TEAM_ID__/$TEAM_ID/" -e "s/__PROFILE_NAME__/$PROFILE_NAME/" -e "s/__BUNDLE_ID__/$BUNDLE_ID/" ci/ExportOptions.plist > build/ExportOptions.plist
+          xcodebuild -exportArchive -archivePath build/NotTheNews.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export 2>&1 | tee build/export.log | grep -E 'error:|\*\* EXPORT' || true
+          ls -la build/export
+          # Xcode may name the IPA after CFBundleDisplayName; normalise it.
+          if [ ! -f build/export/NotTheNews.ipa ]; then
+            IPA=$(ls build/export/*.ipa | head -1)
+            [ -n "$IPA" ] && mv "$IPA" build/export/NotTheNews.ipa
+          fi
+          test -f build/export/NotTheNews.ipa
 
       - name: Upload to TestFlight
+        if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.upload }}
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf '%s' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
-          xcrun altool --upload-app -f $RUNNER_TEMP/export/*.ipa -t ios \
-            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          set -euo pipefail
+          python3 ci/require_app.py
+          python3 ci/asc_upload.py build/export/NotTheNews.ipa "$BUILD_NUMBER"
+
+      - name: Stop before upload
+        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.upload) }}
+        run: echo "Build-only run. Nothing was uploaded to TestFlight."
+
+      - name: Keep the signed IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notthenews-ipa-${{ env.BUILD_NUMBER }}
+          path: ios/build/export/NotTheNews.ipa
+          retention-days: 14
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notthenews-logs-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ios/build/*.log
+          if-no-files-found: ignore
 
       - name: Clean up keychain
         if: always()
-        run: security delete-keychain $RUNNER_TEMP/build.keychain-db || true
+        run: |
+          [ -n "${{ env.KEYCHAIN }}" ] && security delete-keychain "${{ env.KEYCHAIN }}" || true
+          rm -rf "$HOME/private_keys"

@@ -1,3 +1,4 @@
+import RevenueCat
 import SwiftUI
 import BackgroundTasks
 
@@ -10,6 +11,13 @@ struct NotTheNewsApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
+        // Records purchases in RevenueCat; PlusStore still buys and finishes them with StoreKit 2.
+        // Public SDK key, meant to be in the app.
+        RevenueCat.Purchases.configure(
+            with: RevenueCat.Configuration.Builder(withAPIKey: "appl_WsBrHGTzZeErXbrblCDnVYKhyMF")
+                .with(purchasesAreCompletedBy: .myApp, storeKitVersion: .storeKit2)
+                .build()
+        )
         BGTaskScheduler.shared.register(forTaskWithIdentifier: AppConfig.refreshTaskID, using: nil) { task in
             guard let task = task as? BGAppRefreshTask else { return }
             BackgroundRefresh.scheduleNext()
@@ -37,7 +45,7 @@ struct NotTheNewsApp: App {
                     .environment(plus)
                     .tint(Theme.accent)
                 if !introDone {
-                    MSPIntro { introDone = true }
+                    MSPIntroView { introDone = true }
                         .transition(.opacity)
                         .zIndex(1)
                 }

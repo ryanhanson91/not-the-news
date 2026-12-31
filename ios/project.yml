@@ -12,6 +12,10 @@ settings:
     DEVELOPMENT_TEAM: ${TEAM_ID}
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     GENERATE_INFOPLIST_FILE: NO
+packages:
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios
+    from: "5.0.0"
 targets:
   NotTheNews:
     type: application
@@ -22,6 +26,9 @@ targets:
           - Info.plist
     info:
       path: NotTheNews/Info.plist
+    dependencies:
+      - package: RevenueCat
+        product: RevenueCat
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minimalstylepublishing.notthenews

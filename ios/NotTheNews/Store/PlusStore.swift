@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import RevenueCat
 import StoreKit
 
 /// Not The News Plus: a monthly or yearly auto-renewing subscription through the App Store.
@@ -15,7 +16,10 @@ final class PlusStore {
         isPlus = UserDefaults.standard.bool(forKey: "ntn.plus.cached")
         updates = Task { [weak self] in
             for await r in Transaction.updates {
-                if case .verified(let t) = r { await t.finish() }
+                if case .verified(let t) = r {
+                    if AppConfig.plusProducts.contains(t.productID) { Self.recordForRevenueCat(.success(r)) }
+                    await t.finish()
+                }
                 await self?.refreshEntitlement()
             }
         }
@@ -45,7 +49,7 @@ final class PlusStore {
         do {
             switch try await p.purchase() {
             case .success(let r):
-                if case .verified(let t) = r { await t.finish(); message = "Welcome to Plus." }
+                if case .verified(let t) = r { Self.recordForRevenueCat(.success(r)); await t.finish(); message = "Welcome to Plus." }
                 await refreshEntitlement()
             case .pending: message = "Your purchase is waiting for approval."
             case .userCancelled: break
@@ -54,9 +58,17 @@ final class PlusStore {
         } catch { message = "The purchase didn’t go through. You weren’t charged." }
     }
 
+    /// RevenueCat only records the purchase. StoreKit still decides whether Plus is on.
+    private static func recordForRevenueCat(_ result: StoreKit.Product.PurchaseResult) {
+        Task.detached {
+            do { _ = try await RevenueCat.Purchases.shared.recordPurchase(result) }
+            catch { NSLog("RevenueCat could not record the purchase: %@", error.localizedDescription) }
+        }
+    }
+
     func restore() async {
         busy = true; defer { busy = false }
-        do { try await AppStore.sync(); await refreshEntitlement(); message = isPlus ? "Plus is active on this device." : "No Plus subscription was found for this Apple ID." }
+        do { try await AppStore.sync(); Task.detached { _ = try? await RevenueCat.Purchases.shared.syncPurchases() }; await refreshEntitlement(); message = isPlus ? "Plus is active on this device." : "No Plus subscription was found for this Apple ID." }
         catch { message = "Couldn’t reach the App Store. Try again." }
     }
 }

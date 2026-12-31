@@ -1,28 +1,148 @@
-import SwiftUI
+//  MSPIntro.swift
+//  Minimal Style Publishing opening credit (1.5 s). Drop-in, no dependencies. iOS 14+.
+//
+//  Needs MSP_Intro.mp4 and MSP_Intro_Landscape.mp4 in the app target.
+//
+//  SwiftUI app — add `.mspIntro()` to the root view in your @main App:
+//      WindowGroup { ContentView().mspIntro() }
+//
+//  UIKit app — after window.makeKeyAndVisible():
+//      MSPIntro.show(over: window)
+//
+//  Safe by design: if the video is missing or stalls, the intro removes itself
+//  (max 3 s). It is muted, so it never stops the user's music. Tap skips it.
 
-// PLACEHOLDER. Replace this file, byte for byte, with MSPIntro.swift from the MSPIntroKit in the native
-// packet, and add MSP_Intro.mp4 (and MSP_Intro_Landscape.mp4 if the kit has it) to Resources. The real
-// kit plays the studio's opening credit. This stand-in shows the studio name for 1.4 seconds so the app
-// runs end to end until the kit is dropped in. Keep the same initializer: MSPIntro(onFinish:).
-struct MSPIntro: View {
-    let onFinish: () -> Void
-    @State private var shown = false
-    var body: some View {
+import SwiftUI
+import UIKit
+import AVFoundation
+
+// MARK: - SwiftUI entry point
+
+public extension View {
+    /// Shows the MSP opening credit once per app launch, over this view.
+    func mspIntro() -> some View { modifier(MSPIntroModifier()) }
+}
+
+struct MSPIntroModifier: ViewModifier {
+    @State private var done = false
+
+    func body(content: Content) -> some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            VStack(spacing: 6) {
-                Text("MINIMAL STYLE").font(.system(size: 15, weight: .heavy)).kerning(4)
-                Text("PUBLISHING").font(.system(size: 11, weight: .semibold)).kerning(6).opacity(0.7)
+            content
+            if !done {
+                MSPIntroView {
+                    withAnimation(.easeOut(duration: 0.3)) { done = true }
+                }
+                .transition(.opacity)
+                .zIndex(999)
             }
-            .foregroundStyle(.white)
-            .opacity(shown ? 1 : 0)
         }
+    }
+}
+
+// MARK: - UIKit entry point
+
+public enum MSPIntro {
+    /// Adds the opening credit on top of the window and removes it when finished.
+    public static func show(over window: UIWindow?) {
+        guard let window = window else { return }
+        var host: UIHostingController<MSPIntroView>?
+        let intro = MSPIntroView {
+            UIView.animate(withDuration: 0.3, animations: {
+                host?.view.alpha = 0
+            }, completion: { _ in
+                host?.view.removeFromSuperview()
+                host = nil
+            })
+        }
+        host = UIHostingController(rootView: intro)
+        guard let v = host?.view else { return }
+        v.frame = window.bounds
+        v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        v.backgroundColor = MSPIntroView.cream
+        window.addSubview(v)
+    }
+}
+
+// MARK: - The intro view
+
+public struct MSPIntroView: View {
+    static let cream = UIColor(red: 246/255, green: 241/255, blue: 232/255, alpha: 1)
+    let onFinish: () -> Void
+
+    public init(onFinish: @escaping () -> Void) { self.onFinish = onFinish }
+
+    public var body: some View {
+        GeometryReader { geo in
+            let landscape = geo.size.width > geo.size.height
+            let name = landscape ? "MSP_Intro_Landscape" : "MSP_Intro"
+            ZStack {
+                Color(MSPIntroView.cream)
+                if let url = Bundle.main.url(forResource: name, withExtension: "mp4")
+                    ?? Bundle.main.url(forResource: "MSP_Intro", withExtension: "mp4") {
+                    MSPPlayerView(url: url, onFinish: onFinish)
+                } else {
+                    Color.clear.onAppear { onFinish() }   // video missing: skip quietly
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .contentShape(Rectangle())
+        .onTapGesture { onFinish() }
         .accessibilityLabel("Minimal Style Publishing")
-        .task {
-            withAnimation(.easeIn(duration: 0.4)) { shown = true }
-            try? await Task.sleep(for: .seconds(1.4))
+    }
+}
+
+// MARK: - Player (no controls, aspect fill, muted)
+
+final class MSPPlayerUIView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+}
+
+struct MSPPlayerView: UIViewRepresentable {
+    let url: URL
+    let onFinish: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
+
+    func makeUIView(context: Context) -> MSPPlayerUIView {
+        let v = MSPPlayerUIView()
+        v.backgroundColor = MSPIntroView.cream
+        let item = AVPlayerItem(url: url)
+        let player = AVPlayer(playerItem: item)
+        player.isMuted = true
+        player.preventsDisplaySleepDuringVideoPlayback = false
+        v.playerLayer.player = player
+        v.playerLayer.videoGravity = .resizeAspectFill
+        context.coordinator.watch(item)
+        player.play()
+        return v
+    }
+
+    func updateUIView(_ uiView: MSPPlayerUIView, context: Context) {}
+
+    final class Coordinator {
+        private let onFinish: () -> Void
+        private var token: NSObjectProtocol?
+        private var fired = false
+
+        init(onFinish: @escaping () -> Void) { self.onFinish = onFinish }
+
+        func watch(_ item: AVPlayerItem) {
+            token = NotificationCenter.default.addObserver(
+                forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main
+            ) { [weak self] _ in self?.finish() }
+            // Never block the app if playback stalls.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.finish() }
+        }
+
+        private func finish() {
+            guard !fired else { return }
+            fired = true
             onFinish()
         }
-        .onTapGesture { onFinish() }
+
+        deinit { if let token = token { NotificationCenter.default.removeObserver(token) } }
     }
 }
