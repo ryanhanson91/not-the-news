@@ -137,6 +137,9 @@ jobs:
           set -euo pipefail
           APP=build/NotTheNews.xcarchive/Products/Applications/NotTheNews.app
           PL="$APP/Info.plist"; fail=0
+          echo "CFBundleVersion in app: [$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL" 2>&1)] expected: [$BUILD_NUMBER]"
+          grep -n "CURRENT_PROJECT_VERSION\|VERSIONING_SYSTEM\|INFOPLIST" NotTheNews.xcodeproj/project.pbxproj || true
+          xcodebuild -showBuildSettings -project NotTheNews.xcodeproj -target NotTheNews -configuration Release CURRENT_PROJECT_VERSION=$BUILD_NUMBER 2>/dev/null | grep -E "CURRENT_PROJECT_VERSION|VERSIONING_SYSTEM|INFOPLIST_FILE" || true
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PL")" = "$BUNDLE_ID" ] || { echo "::error::bundle ID"; fail=1; }
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL")" = "$BUILD_NUMBER" ] || { echo "::error::build number"; fail=1; }
           [ -f "$APP/MSP_Intro.mp4" ] || { echo "::error::MSP_Intro.mp4 missing from the app"; fail=1; }
