@@ -1,21 +1,21 @@
 {
  "fr": {
   "ok": true,
-  "at": "2026-12-31T05:14:58.942Z",
-  "n": "139 seen, 21 new, 53 updated",
-  "lastOk": "2026-12-31T05:14:58.942Z"
+  "at": "2026-12-31T14:34:28.311Z",
+  "n": "138 seen, 3 new, 62 updated",
+  "lastOk": "2026-12-31T14:34:28.311Z"
  },
  "congress": {
   "ok": true,
-  "at": "2026-12-31T05:14:58.942Z",
-  "n": "30 new laws, 0 floor moves",
-  "lastOk": "2026-12-31T05:14:58.942Z"
+  "at": "2026-12-31T14:34:28.311Z",
+  "n": "9 new laws, 0 floor moves",
+  "lastOk": "2026-12-31T14:34:28.311Z"
  },
  "debt": {
   "ok": true,
-  "at": "2026-12-31T05:14:58.942Z",
+  "at": "2026-12-31T14:34:28.311Z",
   "n": "2026-12-29 40899B",
-  "lastOk": "2026-12-31T05:14:58.942Z"
+  "lastOk": "2026-12-31T14:34:28.311Z"
  },
  "interest": {
   "ok": true,
@@ -37,15 +37,15 @@
  },
  "factcheck": {
   "ok": true,
-  "at": "2026-12-31T05:14:58.942Z",
+  "at": "2026-12-31T14:34:28.311Z",
   "n": "skipped (no GOOGLE_FACTCHECK_KEY)",
-  "lastOk": "2026-12-31T05:14:58.942Z"
+  "lastOk": "2026-12-31T14:34:28.311Z"
  },
  "viral": {
   "ok": true,
-  "at": "2026-12-31T05:14:58.942Z",
-  "n": "2 viral stories found, 0 cards written (no ANTHROPIC_API_KEY: cards skipped)",
-  "lastOk": "2026-12-31T05:14:58.942Z"
+  "at": "2026-12-31T14:34:28.311Z",
+  "n": "1 viral stories found, 0 cards written (no ANTHROPIC_API_KEY: cards skipped)",
+  "lastOk": "2026-12-31T14:34:28.311Z"
  },
  "local": {
   "ok": true,
