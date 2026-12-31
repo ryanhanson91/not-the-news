@@ -134,6 +134,9 @@ jobs:
           set -euo pipefail
           APP=build/NotTheNews.xcarchive/Products/Applications/NotTheNews.app
           PL="$APP/Info.plist"; fail=0
+          ls -la build/NotTheNews.xcarchive/Products/Applications/ || true
+          echo "CFBundleVersion in app: [$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL" 2>&1)] expected: [$BUILD_NUMBER]"
+          /usr/libexec/PlistBuddy -c 'Print :ApplicationProperties' build/NotTheNews.xcarchive/Info.plist || true
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PL")" = "$BUNDLE_ID" ] || { echo "::error::bundle ID"; fail=1; }
           [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL")" = "$BUILD_NUMBER" ] || { echo "::error::build number"; fail=1; }
           [ -f "$APP/MSP_Intro.mp4" ] || { echo "::error::MSP_Intro.mp4 missing from the app"; fail=1; }
